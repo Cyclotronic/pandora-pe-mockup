@@ -82,6 +82,20 @@ They share every step from matching instruments to recording. The question diffe
 
 Adjustment is a third thing. It writes to the instrument, so it needs a procedure traced to the maker's manual, a verified backup, and its own approval.
 
+### A calibration, step by step
+
+1. **What:** verify, or verify, adjust and verify again. Say which instrument is under test, which is the reference, and what each is trusted by.
+2. **Connect:** a drawing shows what to wire, lead by lead. The output is off and stays off until you confirm. The highest voltage allowed is worked out from what is connected.
+3. **Test points:** written as a [protocol](../jobs/README.md#two-ways-to-write-the-steps), and shown written out in full before you approve it.
+4. **Run,** as found.
+5. **Results,** with uncertainty. Change the reference's certificate or accuracy interval and every result is worked out again from the same readings.
+6. **Adjust,** only with finished as-found results, a backup, a traced procedure and your approval. Then verify again, as left.
+7. **Finish:** the certificate, and an updated record in the Lab.
+
+Some steps are valid only after others, such as a zero before a range adjustment. A procedure states that order, and it cannot be skipped.
+
+This flow and the protocol language come from Pandora's calibration suite.
+
 An instrument can also be the part in an experiment, as when its stability is watched for a month. It is the same record either way.
 
 ## Kinds of experiment planned
@@ -155,7 +169,9 @@ Every definition and job is tested against simulated instruments with a known an
 
 ## Open decisions
 
-1. **One foundation.** Pandora 0.8 and this design both describe instruments, roles, wiring and coordination. They need to become one. To be compared piece by piece.
+1. **One foundation.** Pandora 0.8 and this design both describe instruments, roles and wiring. Proposed: this design's single way of operating instruments, with definitions in files, the runner and the
+   record format; carrying 0.8's model of the lab, which has assets including leads and manual devices, terminals, wiring drawings, certificates, and input protection worked out from the instruments in
+   use. 0.8's proven drivers are wrapped, not rewritten.
 2. **One window or several.** Proposed: one window, with each tool isolated so that a crash in one does not stop another's run.
 3. **When to build the background service.** Before the first joined-up version, or after?
 4. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.

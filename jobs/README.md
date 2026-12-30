@@ -49,6 +49,32 @@ One format holds all six. `python3 check.py` confirms that they are consistent, 
 | `check` | Compares the subject with a reference at points, against limits | No, but the acceptance math exists |
 | `adjust` | Runs one reviewed adjustment in driver code | No, by design |
 
+## Two ways to write the steps
+
+Pandora's calibration suite already has a protocol language. It is better than a job file for tables of test points, where each point has its own range, samples and settling time.
+
+| Written in | Best at |
+|---|---|
+| **Protocol** (`.pps`) | Test points, with loops, macros and operator gates |
+| **Job file** | What surrounds them: roles, the traced source, stop rules, waiting for conditions, long recordings, results |
+
+```text
+@spell
+version = 2.0
+name = "Voltage, 20 V range"
+
+STEP func=GATE gate="Connect HI and LO. Leave SENSE open."
+@for v in 0, 2, 10, 20, -20
+STEP func=DCV src=dut meas=ref value=${v} unit=V samples=10 reject=2 soak_s=4
+@endfor
+```
+
+**Both become the same frozen plan.** A calibration is a job whose steps are a protocol, and an experiment may use one too. Loops and macros are written out into single points first, so what you
+approve is exactly what runs.
+
+The sample above is a proposal, not today's syntax. Version 1 has the loops, macros and gates, and names particular meters. Version 2 names individual instruments. Naming **roles** lets one protocol work in
+any lab.
+
 ## What writing them showed
 
 1. **Matching by function is not enough.** The first version offered a 1 A source where 2 A was needed, and a bench supply for a gate needing microamps. A role must state

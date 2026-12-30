@@ -23,7 +23,7 @@ The sample lab has one source, one meter and one temperature controller.
 3. While it runs, choose another experiment that needs the same source. See what it says.
 4. In **Lab**, remove the meter. Go back to the experiment and see what happened to it.
 5. In **Results**, tick two runs to compare them.
-6. **Calibration**, *Work in progress*: see why adjustment is locked.
+6. **Calibration**, *Calibrate*: go through the steps. In *Results*, change the accuracy of the reference and watch one point change. In *Adjust*, see why it is locked.
 
 ## Reviewing
 
