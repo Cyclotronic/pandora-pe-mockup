@@ -1,0 +1,33 @@
+# A made-up bench for checking the jobs. Capabilities are shortened, and the figures are for illustration, not data.
+[meter_a]
+name = "Keithley DMM6500"
+measure = ["dc_volts", "dc_current", "ohms_4w", "temperature"]
+calibrated = true
+[meter_b]
+name = "Keysight 34470A (A)"
+measure = ["dc_volts", "dc_current", "ohms_4w"]
+[meter_c]
+name = "Keysight 34470A (B)"
+measure = ["dc_volts", "dc_current", "ohms_4w"]
+[meter_d]
+name = "Keysight 34461A"
+measure = ["dc_volts", "temperature"]
+[smu]
+name = "Keithley 2450"
+source = ["source_voltage", "source_current"]
+reads = ["dc_volts", "dc_current"]
+max_amps = 1.0
+resolves = { dc_current = 1e-11 }
+[supply]
+name = "TTi CPX400"
+source = ["source_voltage"]
+reads = ["dc_volts", "dc_current"]
+max_amps = 20.0
+resolves = { dc_current = 1e-3 }
+[load]
+name = "BK Precision 8600"
+sink = ["sink_current"]
+max_amps = 60.0
+[counter]
+name = "Pendulum CNT-91"
+measure = ["frequency", "time_interval"]

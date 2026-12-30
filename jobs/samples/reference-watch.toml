@@ -1,0 +1,63 @@
+schema = 1
+kind = "experiment"
+id = "reference-watch"
+revision = 1
+name = "Reference watch"
+group = "References and noise"
+question = "How steady is this voltage reference, and how much of what I see is the meter?"
+
+[part]
+kind = "voltage-reference"
+terminals = ["output-high", "output-low"]
+history = ["powered-on", "powered-off", "moved"]
+
+[settings]
+every = { label = "Reading interval", unit = "s", default = 10.0, min = 0.1, max = 3600.0 }
+nplc = { label = "Integration", unit = "PLC", default = 100.0, min = 1.0, max = 1000.0 }
+
+[roles.meter]
+capability = "measure"
+functions = ["dc_volts"]
+between = ["output-high", "output-low"]
+count = { min = 1, max = 4 }
+setup = { range = "fixed", integration = "$nplc" }
+
+[roles.room]
+capability = "read-environment"
+functions = ["temperature", "humidity", "pressure"]
+optional = true
+
+[[steps]]
+name = "watch"
+do = "read"
+streams = [{ roles = ["meter"], every_s = "$every" }, { roles = ["room"], every_s = 60.0 }]
+until = [{ operator = "stops" }]
+after_restart = "resume"
+
+[[graphs]]
+x = "time"
+y = "meter.dc_volts"
+as = "ppm-from-start"
+one_line_per = "instrument"
+
+[[results]]
+name = "Drift"
+use = "drift"
+from = "watch"
+live = true
+
+[[results]]
+name = "Allan deviation"
+use = "allan"
+from = "watch"
+live = true
+
+[[results]]
+name = "Reference apart from meters"
+use = "three-cornered-hat"
+from = "watch"
+needs = { meter = 3 }
+
+[simulated]
+part = { kind = "voltage-reference", volts = 10.0, drift_ppm_per_day = 0.1 }
+expect = { "Drift" = { value = 0.1, within = 0.02 } }

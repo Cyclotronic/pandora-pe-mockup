@@ -1,0 +1,63 @@
+schema = 1
+kind = "verification"
+id = "supply-verification"
+revision = 1
+name = "Power supply, output voltage verification"
+group = "Power supplies"
+question = "Is this supply within its published limits?"
+
+[part]
+kind = "instrument"
+class = "power-supply"
+terminals = ["output-high", "output-low"]
+
+[procedure]
+source = "To be named: the maker's service guide for the exact model"
+traced = false
+
+[roles.subject]
+capability = "source"
+functions = ["source_voltage"]
+is_part = true
+limit = "definition.lowest_current_limit"
+
+[roles.reference]
+capability = "measure"
+functions = ["dc_volts"]
+between = ["output-high", "output-low"]
+calibrated = true
+better_than_subject = 4.0
+
+[roles.room]
+capability = "read-environment"
+functions = ["temperature", "humidity"]
+
+[[guards]]
+watch = "room.temperature"
+outside = "definition.calibration_temperature"
+then = "stop"
+
+[[steps]]
+name = "warm-up"
+do = "ask"
+text = "Has the supply been on for its stated warm-up time?"
+answer = "yes"
+
+[[steps]]
+name = "points"
+do = "check"
+source = "subject"
+at = "definition.verification_points"
+settle_s = 2.0
+read = ["reference"]
+limit = "definition.published_accuracy"
+rule = "guard-band"
+
+[[results]]
+name = "Verdict"
+use = "acceptance"
+from = "points"
+
+[simulated]
+part = { kind = "power-supply", error_fraction = 0.0001 }
+expect = { "Verdict" = { value = "pass" } }

@@ -1,0 +1,67 @@
+schema = 1
+kind = "experiment"
+id = "regulator-load"
+revision = 1
+name = "Regulator load regulation"
+group = "Power"
+question = "How much does the output sag as the load rises?"
+
+[part]
+kind = "regulator"
+terminals = ["input", "output", "ground"]
+ratings = ["max_input_volts", "max_output_amps"]
+
+[settings]
+input_volts = { label = "Input voltage", unit = "V", default = 12.0, min = 0.5, max = "part.max_input_volts" }
+load_to = { label = "Highest load", unit = "A", default = 1.0, min = 0.001, max = "part.max_output_amps" }
+
+[roles.supply]
+capability = "source"
+functions = ["source_voltage"]
+between = ["input", "ground"]
+limit = 2.0
+
+[roles.load]
+capability = "sink"
+functions = ["sink_current"]
+between = ["output", "ground"]
+limit = "$load_to"
+
+[roles.output]
+capability = "measure"
+functions = ["dc_volts"]
+between = ["output", "ground"]
+
+[[steps]]
+name = "power-up"
+do = "set"
+role = "supply"
+level = "$input_volts"
+
+[[steps]]
+name = "settle"
+do = "wait"
+seconds = 5.0
+
+[[steps]]
+name = "load"
+do = "sweep"
+source = "load"
+from = 0.0
+to = "$load_to"
+points = 21
+settle_s = 0.2
+read = ["load", "output"]
+
+[[graphs]]
+x = "load.sink_current"
+y = "output.dc_volts"
+
+[[results]]
+name = "Load regulation"
+use = "line"
+from = "load"
+
+[simulated]
+part = { kind = "regulator", volts = 5.0, output_ohms = 0.01 }
+expect = { "Load regulation" = { value = -0.01, within = 0.0005 } }

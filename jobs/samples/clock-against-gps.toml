@@ -1,0 +1,49 @@
+schema = 1
+kind = "experiment"
+id = "clock-against-gps"
+revision = 1
+name = "Clock against GPS"
+group = "Frequency and time"
+question = "How far does this oscillator wander from GPS?"
+
+[part]
+kind = "oscillator"
+terminals = ["one-pulse-per-second"]
+
+[settings]
+days = { label = "Longest run", unit = "d", default = 7.0, min = 0.01, max = 400.0 }
+
+[roles.counter]
+capability = "measure"
+functions = ["time_interval"]
+between = ["gps.pulse", "one-pulse-per-second"]
+
+[roles.gps]
+capability = "provide-time"
+functions = ["pulse_per_second", "gps_status"]
+
+[[steps]]
+name = "compare"
+do = "read"
+streams = [{ roles = ["counter"], every_s = 1.0 }, { roles = ["gps"], every_s = 10.0 }]
+until = [{ days = "$days" }, { operator = "stops" }]
+after_restart = "resume"
+
+[[graphs]]
+x = "time"
+y = "counter.time_interval"
+
+[[results]]
+name = "Frequency offset"
+use = "drift"
+from = "compare"
+
+[[results]]
+name = "Time deviation"
+use = "time-deviation"
+from = "compare"
+floor = "counter"
+
+[simulated]
+part = { kind = "oscillator", offset = 1e-10 }
+expect = { "Frequency offset" = { value = 1e-10, within = 1e-12 } }

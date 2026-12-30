@@ -1,0 +1,57 @@
+schema = 1
+kind = "experiment"
+id = "mosfet-output"
+revision = 1
+name = "MOSFET output curves"
+group = "Transistors"
+question = "How much current flows for each gate voltage?"
+
+[part]
+kind = "mosfet-n"
+terminals = ["drain", "gate", "source"]
+
+[settings]
+drain_stop = { label = "Highest drain voltage", unit = "V", default = 5.0, min = 0.1, max = 60.0 }
+gate_from = { label = "First gate voltage", unit = "V", default = 2.0, min = -20.0, max = 20.0 }
+gate_to = { label = "Last gate voltage", unit = "V", default = 4.0, min = -20.0, max = 20.0 }
+drain_limit = { label = "Drain current limit", unit = "A", default = 0.1, min = 1e-6, max = 1.0 }
+
+[roles.drain]
+capability = "source"
+functions = ["source_voltage"]
+also_reads = ["dc_current", "dc_volts"]
+between = ["drain", "source"]
+limit = "$drain_limit"
+
+[roles.gate]
+capability = "source"
+functions = ["source_voltage"]
+also_reads = ["dc_current"]
+between = ["gate", "source"]
+limit = 0.001
+resolves = { dc_current = 1e-6 }
+
+[[steps]]
+name = "curves"
+do = "sweep"
+source = "drain"
+from = 0.0
+to = "$drain_stop"
+points = 51
+outer = { source = "gate", from = "$gate_from", to = "$gate_to", points = 5 }
+settle_s = 0.01
+read = ["drain", "gate"]
+
+[[graphs]]
+x = "drain.dc_volts"
+y = "drain.dc_current"
+one_line_per = "gate"
+
+[[results]]
+name = "On-resistance"
+use = "slope-resistance"
+from = "curves"
+
+[simulated]
+part = { kind = "mosfet-n", threshold = 1.5, k = 0.02 }
+expect = { "On-resistance" = { value = 20.0, within = 2.0 } }
