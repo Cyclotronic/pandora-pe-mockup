@@ -1,6 +1,6 @@
 # Architecture
 
-For review. The [flow charts](https://cyclotronic.github.io/pandora-pe-mockup/flow.html) show the same thing as pictures.
+For review. The [flow charts](https://pe.1e-6.net/flow) show the same thing as pictures.
 
 ## What it has to do
 
@@ -16,13 +16,57 @@ For review. The [flow charts](https://cyclotronic.github.io/pandora-pe-mockup/fl
 | Part | Holds | Relies on |
 |---|---|---|
 | **Lab** | Places and sensors, instruments and wiring, connections, standards and calibration status, listeners | The ways to reach an instrument |
-| **Library** | What Pandora knows: instrument definitions, experiments, calibration procedures, analyses, report layouts | Nothing |
+| **Libraries** | What Pandora knows, in several [separate libraries](#the-libraries) | Each other, as listed there |
 | **Core** | Match, check, reserve, run, record, analyze, report | Lab and Library |
 | **Tools** | Experiments, Calibration, and whatever comes next | Core. A tool never talks to an instrument directly |
 | **Data** | Live work, logs, runs, graphs, reports, archives | Core's one record format |
 | **Access** | The window, the command line, and MCP for LLMs | One set of commands beneath all three |
 
-The Library is what Pandora knows. The Lab is what you own. Keeping them apart is what lets an experiment move to another bench.
+The libraries are what Pandora knows. The Lab is what you own. Keeping them apart is what lets an experiment move to another bench.
+
+## The libraries
+
+A library is something Pandora knows, kept once and used by every tool. A fix or an addition made in one place reaches everything. Each can have its own maintainer and grow at its
+own pace, because the others depend only on its format.
+
+| Library | Holds | Depends on | State |
+|---|---|---|---|
+| **Instruments** | What each model can do, its limits, its commands and its quirks, from the makers' documents and from experience | Communications | In progress |
+| **Communications** | GPIB, serial, Ethernet, USB and VISA, and each gateway's own protocol | Nothing | Partly built, needs a maintainer |
+| **Communication setup tools** | Finding and configuring gateways and adapters | Communications | Partly built, needs a maintainer |
+| **Experiments** | The [job files](../jobs/README.md) for finding out about a part | Instruments, analyses, parts | Six samples, needs a maintainer |
+| **Calibrations and adjustments** | Procedures traced to their source, and reviewed adjustments | Instruments, accuracy | Exists in released Pandora, needs a maintainer |
+
+Proposed in addition:
+
+| Library | Why it should be separate |
+|---|---|
+| **Analyses** | Noise, stability, fits, battery and clock math. The same calculation must serve experiments, calibration and logs, and be tested against known answers |
+| **Accuracy and standards** | Published accuracy, certificates and calibration history. It lets a logger correct for a meter's known drift, and a report state its uncertainty |
+| **Parts** | Kinds of part with their terminals, ratings and symbols. The battery limits come from here |
+| **Wiring and fixtures** | Leads, switches, bridges and fixtures, including instruments made of several instruments |
+| **Simulators** | One for each instrument, written separately from its definition, so that each checks the other |
+| **Reports** | Layouts for results and certificates |
+
+**What holds them together is the record format,** not a program. Every reading carries its value, unit, time, instrument, status and origin, in one published format. Any tool can
+read it, including one written by somebody else. It is a contract rather than a library, and it changes slowly.
+
+Every entry in every library has a permanent name, a revision, a source, a maintainer and a test.
+
+## Tools are separate, what they know is shared
+
+Each tool is its own program part with its own purpose, and a crash or a change in one does not disturb the others. They do not each carry drivers, gateways or
+history. Those are shared, so a new adapter or a corrected driver reaches every tool at once.
+
+## An experiment, step by step
+
+1. **Set up the lab once.** Instruments, connections and sensors live there and nowhere else.
+2. **Choose an experiment** from the whole list, whatever your lab holds. The list shows no instruments.
+3. **Configure it:** the settings, and which instrument from your lab goes on each terminal.
+4. **Press Run.** If something is missing, unsuitable or in use, one message lists everything to fix. Nothing starts until it is right.
+5. **Watch, compare, report.** Other experiments can run meanwhile, on other instruments.
+
+Taking an instrument out of the lab changes no experiment. One that used it keeps its settings and asks for another when next run. Old results still name the instrument they used.
 
 ## Experiments and calibration
 
@@ -104,15 +148,18 @@ Every definition and job is tested against simulated instruments with a known an
 
 | State | Parts |
 |---|---|
-| Released in Pandora | Fluke 57xx, Datron and 3458A calibration tools, a parametric analyzer, gateway tools |
+| Released in Pandora | `Pandora-Calibration` for Fluke 57xx and Datron calibrators, a 3458A stability tool, a parametric analyzer, gateway tools. The 0.8 line adds its own instrument layer, wiring diagram and coordination of several instruments |
 | Built, on simulated instruments only | Instrument library, runner, records, core analysis, graphs, bench setup, logging, simulators |
 | Designed here | The single interface, jobs, standards and status |
 | Not started | Background service, listeners, reservations between programs |
 
 ## Open decisions
 
-1. **One window or several.** Proposed: one window, with each tool isolated so that a crash in one does not stop another's run.
-2. **When to build the background service.** Before the first joined-up version, or after?
-3. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.
-4. **Readings typed in by hand,** for instruments with no connection. Proposed: allowed, and marked as such.
-5. **Names** of the areas, and whether *job* is the right word for the file.
+1. **One foundation.** Pandora 0.8 and this design both describe instruments, roles, wiring and coordination. They need to become one. To be compared piece by piece.
+2. **One window or several.** Proposed: one window, with each tool isolated so that a crash in one does not stop another's run.
+3. **When to build the background service.** Before the first joined-up version, or after?
+4. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.
+5. **Readings typed in by hand,** for instruments with no connection. Proposed: allowed, and marked as such.
+6. **Names** of the areas, and whether *job* is the right word for the file.
+7. **Who maintains each library.**
+8. **Should the experiment list say anything about your lab,** such as which ones could run now? At present it does not.

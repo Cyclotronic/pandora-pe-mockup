@@ -7,8 +7,8 @@ it, with whatever instruments you have. It grows out of [Pandora](https://github
 
 | Look at | What it is |
 |---|---|
-| **[Interface mock-up](https://cyclotronic.github.io/pandora-pe-mockup/interface.html)** | Click through the whole program |
-| **[Flow charts](https://cyclotronic.github.io/pandora-pe-mockup/flow.html)** | What it is made of, and how work moves through it |
+| **[Interface mock-up](https://pe.1e-6.net/interface)** | Click through the whole program |
+| **[Flow charts](https://pe.1e-6.net/flow)** | What it is made of, and how work moves through it |
 | **[Architecture](docs/architecture.md)** | The parts, the rules between them, and the open decisions |
 | **[Jobs](jobs/README.md)** | How an experiment or calibration is defined, with six samples |
 
@@ -16,17 +16,21 @@ To view it on your own computer, download the repository and open `index.html`.
 
 ## Try this in the mock-up
 
-1. **Home**, then **Lab**: click an instrument to see what it can do, what it depends on and what uses it.
-2. **Experiments**: choose one. The instruments it needs light up. Change a setting and run it.
-3. While it runs, open another part's test and run that too. Afterwards tick two runs to compare them.
-4. **Calibration**, *Work in progress*: see why adjustment is locked.
-5. **Access**: a script or LLM is asking to turn on an output.
+The sample lab has one source, one meter and one temperature controller.
+
+1. **Experiments**: choose *Resistance against temperature*. It opens in Configure with nothing connected.
+2. Press **Run** and read what has to be fixed. Then connect the instruments from your lab, and run it.
+3. While it runs, choose another experiment that needs the same source. See what it says.
+4. In **Lab**, remove the meter. Go back to the experiment and see what happened to it.
+5. In **Results**, tick two runs to compare them.
+6. **Calibration**, *Work in progress*: see why adjustment is locked.
 
 ## Reviewing
 
 Open an [issue](https://github.com/Cyclotronic/pandora-pe-mockup/issues). The most useful things to hear:
 
 - What would you do first in this program, and could you find it?
+- Would you maintain one of the [libraries](docs/architecture.md#the-libraries)?
 - Which experiment or instrument would not fit the [job format](jobs/README.md)?
 - Where could it damage a part, an instrument or a person?
 - Your view on the [open decisions](docs/architecture.md#open-decisions).

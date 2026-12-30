@@ -119,6 +119,15 @@ output ended. Add:
 - The matcher checks size, resolution and calibration, and gives reasons.
 - The eight analyzer test files convert to jobs. Nothing in them is lost.
 
+## Not covered yet
+
+Two real cases that this format cannot express. Both should be added as samples.
+
+- **An instrument that works only while it is being polled,** such as some resistance bridges. The driver has to keep a steady conversation going for the whole run and pass on readings when
+  they come, instead of asking and waiting for an answer.
+- **An instrument made of several.** A relay and divider box becomes a bridge only together with a detector and a source, with the math in software. It should be offered to an experiment as one
+  instrument that reserves all three.
+
 ## Open questions
 
 1. Is **job** the right word? "Experiment" and "Calibration" are what the screens say; "job" is only for the file.
