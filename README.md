@@ -10,6 +10,7 @@ it, with whatever instruments you have. It grows out of [Pandora](https://github
 | **[Interface mock-up](https://pe.1e-6.net/interface)** | Click through the whole program |
 | **[Flow charts](https://pe.1e-6.net/flow)** | What it is made of, and how work moves through it |
 | **[Architecture](docs/architecture.md)** | The parts, the rules between them, and the open decisions |
+| **[Language](docs/language.md)** | What each word means here. Calibration is not adjustment |
 | **[Jobs](jobs/README.md)** | How an experiment or calibration is defined, with six samples |
 
 To view it on your own computer, download the repository and open `index.html`.
@@ -23,11 +24,12 @@ The sample lab has one source, one meter and one temperature controller.
 3. While it runs, choose another experiment that needs the same source. See what it says.
 4. In **Lab**, remove the meter. Go back to the experiment and see what happened to it.
 5. In **Results**, tick two runs to compare them.
-6. **Calibration**, *Calibrate*: go through the steps. In *Results*, change the accuracy of the reference and watch one point change. In *Adjust*, see why it is locked.
+6. **Calibration**, *In progress*: go through the steps. In *Results*, change where the reference's uncertainty comes from and watch one point change. In *Adjust*, see why it is locked.
 
 ## Reviewing
 
-Open an [issue](https://github.com/Cyclotronic/pandora-pe-mockup/issues). The most useful things to hear:
+**Two discussions are open:** [language](https://github.com/Cyclotronic/pandora-pe-mockup/issues/1) and [questions about the design](https://github.com/Cyclotronic/pandora-pe-mockup/issues/2). The program itself asks the
+questions too, at the foot of each area and under *Discuss*. For anything else, open an [issue](https://github.com/Cyclotronic/pandora-pe-mockup/issues). The most useful things to hear:
 
 - What would you do first in this program, and could you find it?
 - Would you maintain one of the [libraries](docs/architecture.md#the-libraries)?

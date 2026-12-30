@@ -8,7 +8,8 @@ For review. The [flow charts](https://pe.1e-6.net/flow) show the same thing as p
 - Use the instruments people have. Nothing above the instrument library names a model or a command.
 - Run several things at once, from ten-second sweeps to recordings lasting months.
 - Make a new instrument or experiment a file, not a programming project.
-- Give results that can be traced to the readings, the instruments and their state that day.
+- Use the words of metrology [exactly](language.md).
+- Give results that can be followed back to the readings, the instruments and their state that day.
 - Be drivable by a person, a script or an LLM, under the same rules.
 
 ## The parts
@@ -35,18 +36,18 @@ own pace, because the others depend only on its format.
 | **Communications** | GPIB, serial, Ethernet, USB and VISA, and each gateway's own protocol | Nothing | Partly built, needs a maintainer |
 | **Communication setup tools** | Finding and configuring gateways and adapters | Communications | Partly built, needs a maintainer |
 | **Experiments** | The [job files](../jobs/README.md) for finding out about a part | Instruments, analyses, parts | Six samples, needs a maintainer |
-| **Calibrations and adjustments** | Procedures traced to their source, and reviewed adjustments | Instruments, accuracy | Exists in released Pandora, needs a maintainer |
+| **Calibrations and adjustments** | Procedures checked against their source, and reviewed adjustments | Instruments, specifications | Exists in released Pandora, needs a maintainer |
 
 Proposed in addition:
 
 | Library | Why it should be separate |
 |---|---|
 | **Analyses** | Noise, stability, fits, battery and clock math. The same calculation must serve experiments, calibration and logs, and be tested against known answers |
-| **Accuracy and standards** | Published accuracy, certificates and calibration history. It lets a logger correct for a meter's known drift, and a report state its uncertainty |
+| **Specifications and standards** | Published specifications, calibration reports and history. It lets a logger correct for a meter's known drift, and a report state its uncertainty |
 | **Parts** | Kinds of part with their terminals, ratings and symbols. The battery limits come from here |
 | **Wiring and fixtures** | Leads, switches, bridges and fixtures, including instruments made of several instruments |
 | **Simulators** | One for each instrument, written separately from its definition, so that each checks the other |
-| **Reports** | Layouts for results and certificates |
+| **Reports** | Layouts for results and reports |
 
 **What holds them together is the record format,** not a program. Every reading carries its value, unit, time, instrument, status and origin, in one published format. Any tool can
 read it, including one written by somebody else. It is a contract rather than a library, and it changes slowly.
@@ -74,23 +75,24 @@ They share every step from matching instruments to recording. The question diffe
 
 | | Experiment | Calibration |
 |---|---|---|
-| Asks | What is this part like? | Is this instrument right? |
+| Asks | What is this part like? | What are this instrument's errors? |
 | May be edited | Freely | Not while in use. Procedures are versioned and name their source |
-| Limits | Yours, or the part's ratings | The instrument's published accuracy |
-| Result | Curves, values, comparison | A verdict with uncertainty, and a certificate |
+| Limits | Yours, or the part's ratings | The instrument's published specification |
+| Result | Curves, values, comparison | Errors with their uncertainty, in a report. A verification adds a decision |
 | Afterwards | Nothing changes | **The Lab's record of that instrument changes,** and later work sees it |
 
-Adjustment is a third thing. It writes to the instrument, so it needs a procedure traced to the maker's manual, a verified backup, and its own approval.
+Adjustment is a third thing. It writes to the instrument, so it needs a procedure checked against the maker's manual, a backup that has been read back, and its own approval. These words
+are used exactly: see [Language](language.md).
 
 ### A calibration, step by step
 
-1. **What:** verify, or verify, adjust and verify again. Say which instrument is under test, which is the reference, and what each is trusted by.
+1. **What:** calibrate, verify or adjust. Say which instrument is the unit under test and which is the reference.
 2. **Connect:** a drawing shows what to wire, lead by lead. The output is off and stays off until you confirm. The highest voltage allowed is worked out from what is connected.
 3. **Test points:** written as a [protocol](../jobs/README.md#two-ways-to-write-the-steps), and shown written out in full before you approve it.
 4. **Run,** as found.
-5. **Results,** with uncertainty. Change the reference's certificate or accuracy interval and every result is worked out again from the same readings.
-6. **Adjust,** only with finished as-found results, a backup, a traced procedure and your approval. Then verify again, as left.
-7. **Finish:** the certificate, and an updated record in the Lab.
+5. **Results,** with uncertainty. Change where the reference's uncertainty comes from, and every result is worked out again from the same readings.
+6. **Adjust,** only with a finished calibration, a backup, a checked procedure and your approval. Then calibrate again, as left.
+7. **Finish:** the report, and an updated calibration status in the Lab.
 
 Some steps are valid only after others, such as a zero before a range adjustment. A procedure states that order, and it cannot be skipped.
 
@@ -170,12 +172,12 @@ Every definition and job is tested against simulated instruments with a known an
 ## Open decisions
 
 1. **One foundation.** Pandora 0.8 and this design both describe instruments, roles and wiring. Proposed: this design's single way of operating instruments, with definitions in files, the runner and the
-   record format; carrying 0.8's model of the lab, which has assets including leads and manual devices, terminals, wiring drawings, certificates, and input protection worked out from the instruments in
+   record format; carrying 0.8's model of the lab, which has assets including leads and manual devices, terminals, wiring drawings, calibration reports, and input protection worked out from the instruments in
    use. 0.8's proven drivers are wrapped, not rewritten.
 2. **One window or several.** Proposed: one window, with each tool isolated so that a crash in one does not stop another's run.
 3. **When to build the background service.** Before the first joined-up version, or after?
 4. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.
 5. **Readings typed in by hand,** for instruments with no connection. Proposed: allowed, and marked as such.
-6. **Names** of the areas, and whether *job* is the right word for the file.
+6. **Names** of the areas, above all the one now called Calibration, and whether *job* is the right word for the file. See [Language](language.md).
 7. **Who maintains each library.**
 8. **Should the experiment list say anything about your lab,** such as which ones could run now? At present it does not.

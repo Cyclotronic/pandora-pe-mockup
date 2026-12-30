@@ -20,7 +20,7 @@ Chosen to be as unlike each other as possible.
 | [`clock-against-gps`](samples/clock-against-gps.toml) | Time instead of volts, an instrument that provides rather than measures |
 | [`battery-cycle`](samples/battery-cycle.toml) | Repeats, steps that end on a condition, safety stops, ratings from the part, unattended |
 | [`regulator-load`](samples/regulator-load.toml) | An output left on while something else sweeps |
-| [`supply-verification`](samples/supply-verification.toml) | A calibration: the part is itself an instrument, limits come from its definition |
+| [`supply-verification`](samples/supply-verification.toml) | A verification: the part is itself an instrument, limits come from its definition |
 
 One format holds all six. `python3 check.py` confirms that they are consistent, catches eight deliberate mistakes in the battery job, and says what a sample bench could run.
 
@@ -28,7 +28,7 @@ One format holds all six. `python3 check.py` confirms that they are consistent, 
 
 | Section | Says |
 |---|---|
-| Top | `kind` (`experiment`, `verification`, `adjustment`), name, revision, and the **question** in plain words |
+| Top | `kind` (`experiment`, `calibration`, `verification`, `adjustment`), name, revision, and the **question** in plain words |
 | `part` | What kind of thing, its terminals, and which ratings must be known before starting |
 | `settings` | What the operator may change, with units and hard ends. An end may come from the part's rating |
 | `roles` | What is needed: capability, functions, terminals, limit, resolution, how many, whether calibrated |
@@ -56,7 +56,7 @@ Pandora's calibration suite already has a protocol language. It is better than a
 | Written in | Best at |
 |---|---|
 | **Protocol** (`.pps`) | Test points, with loops, macros and operator gates |
-| **Job file** | What surrounds them: roles, the traced source, stop rules, waiting for conditions, long recordings, results |
+| **Job file** | What surrounds them: roles, the source of the procedure, stop rules, waiting for conditions, long recordings, results |
 
 ```text
 @spell
@@ -82,10 +82,10 @@ any lab.
 2. **An electronic load is not a source with a minus sign.** Off means something different, and it cannot make a cell safe by itself. It needs its own capability, `sink`.
 3. **Something that provides a signal,** such as a GPS clock, is neither measured nor sourced under a limit. It needs `provide-time`.
 4. **The part needs ratings, not just a name.** Battery limits belong to the cell. The job refuses to start until they are filled in.
-5. **Files must not branch.** "If it fails, back up, adjust and verify again" is not one job. It is a **case** holding several: verify as found, a person's decision, back up,
-   adjust, verify as left. Each stays simple, and the decision has a name beside it. An ordinary project of experiments works the same way.
+5. **Files must not branch.** "If it fails, back up, adjust and verify again" is not one job. It is a **case** holding several: calibrate as found, a person's decision, back up,
+   adjust, calibrate as left. Each stays simple, and the decision has a name beside it. An ordinary project of experiments works the same way.
 6. **A calibration never types in its limits.** They come from the instrument's definition, so one verification serves every supply Pandora knows. A procedure with
-   `traced = false` can be tried in simulation but cannot run on a real instrument or give a certificate.
+   `checked_against_source = false` can be tried in simulation but cannot run on a real instrument.
 7. **Resuming after a restart is only for jobs with no output.** Anything that was driving a part stays off and says so.
 8. **"Between which terminals" makes the wiring drawing.** The picture in Configure can be drawn from the job, and two roles on the same terminals can be checked.
 
@@ -109,7 +109,7 @@ Place -> Sensors  |
 Job (revision) -> Run <- Part -> Part history (powered on, damaged, rating changed)
                    |
                    v
-       Readings -> Results (analysis, revision, settings) -> Report, Certificate -> Status history
+       Readings -> Results (analysis, revision, settings) -> Report -> Status history
 Case or Project -> its Jobs and Runs, in order, with decisions and who made them
 ```
 

@@ -13,7 +13,7 @@ terminals = ["output-high", "output-low"]
 
 [procedure]
 source = "To be named: the maker's service guide for the exact model"
-traced = false
+checked_against_source = false
 
 [roles.subject]
 capability = "source"
@@ -50,7 +50,7 @@ source = "subject"
 at = "definition.verification_points"
 settle_s = 2.0
 read = ["reference"]
-limit = "definition.published_accuracy"
+limit_of_error = "definition.published_specification"
 rule = "guard-band"
 
 [[results]]
