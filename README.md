@@ -28,8 +28,8 @@ The sample lab has one source, one meter and one temperature controller.
 
 ## Reviewing
 
-**Two discussions are open:** [language](https://github.com/Cyclotronic/pandora-pe-mockup/issues/1) and [questions about the design](https://github.com/Cyclotronic/pandora-pe-mockup/issues/2). The program itself asks the
-questions too, at the foot of each area and under *Discuss*. For anything else, open an [issue](https://github.com/Cyclotronic/pandora-pe-mockup/issues). The most useful things to hear:
+**Two discussions are open:** [language](https://github.com/Cyclotronic/pandora-pe-mockup/issues/1) and [questions about the design](https://github.com/Cyclotronic/pandora-pe-mockup/issues/2). The mock-up asks the
+questions too, at the foot of each area and under *Discuss*, with a box for private comments that needs no account. For anything else, open an [issue](https://github.com/Cyclotronic/pandora-pe-mockup/issues). The most useful things to hear:
 
 - What would you do first in this program, and could you find it?
 - Would you maintain one of the [libraries](docs/architecture.md#the-libraries)?
