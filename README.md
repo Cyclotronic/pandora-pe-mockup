@@ -17,7 +17,7 @@ To view it on your own computer, download the repository and open `index.html`.
 
 ## Try this in the mock-up
 
-The sample lab has one source, three meters and one temperature controller. *Discuss*, *What changed* lists the latest suggestions, with a button that opens each one.
+The sample lab has one source, three meters, one temperature controller, and two instruments worked by hand. *Discuss*, *What changed* lists the latest suggestions, with a button that opens each one.
 
 1. **Experiments**: choose *Resistance against temperature*. It opens in Configure with nothing connected.
 2. Press **Run** and read what has to be fixed. Then connect the instruments from your lab, and run it, autonomously or step by step. Watch the readings on the drawing.
@@ -28,6 +28,8 @@ The sample lab has one source, three meters and one temperature controller. *Dis
 7. Choose *DC voltage verification* and run it. In *Results*, change where the reference's uncertainty comes from and watch one decision change.
 8. Choose *DC voltage adjustment*. Take away the calibration before or after, and see the steps and the protocol follow.
 9. **Lab**, *Add an instrument*: add a second source, and the MOSFET curves can run.
+10. Choose *DC voltage verification* with the Fluke 895A as the reference, and run it autonomously. It stops at each point for a reading.
+11. **Access**, *Requests*: an LLM asks to change an experiment. Read what it would do, decide, and look in *History*.
 
 ## Reviewing
 
@@ -37,7 +39,7 @@ questions too, at the foot of each area and under *Discuss*, with a box for priv
 - What would you do first in this program, and could you find it?
 - Would you maintain one of the [libraries](docs/architecture.md#the-libraries)?
 - Which experiment or instrument would not fit the [job format](jobs/README.md)?
-- Where could it damage a part, an instrument or a person?
+- Where could it damage a unit under test, an instrument or a person?
 - Your view on the [open decisions](docs/architecture.md#open-decisions).
 
 ## What happens next

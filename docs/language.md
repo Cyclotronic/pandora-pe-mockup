@@ -21,6 +21,7 @@ The meanings are in our own words. The linked definitions are the authority.
 
 | Word | What we mean | Not the same as | VIM |
 |---|---|---|---|
+| **Unit under test (UUT)** | Whatever is being measured, calibrated or adjusted: a resistor, a reference, an instrument | The *measurand*, which is the quantity being measured | Not in it |
 | **Calibration** | Finding how an instrument’s indications relate to the values of a standard, with uncertainty. Nothing in the instrument changes | Adjustment, verification | [2.39](https://jcgm.bipm.org/vim/en/2.39.html) |
 | **Adjustment** | Changing an instrument so that it indicates what it should. Can be done alone. See [below](#where-practice-and-the-vim-differ) | Calibration | [3.11](https://jcgm.bipm.org/vim/en/3.11.html) |
 | **Verification** | Showing, with evidence, that something meets stated requirements. The answer is a decision | Calibration, which decides nothing | [2.44](https://jcgm.bipm.org/vim/en/2.44.html) |
@@ -52,18 +53,19 @@ The meanings are in our own words. The linked definitions are the authority.
 | "Traced procedure" | "Checked against its source" | Traceability belongs to a measurement result |
 | "Certificate" | "Report" | The program makes a report. A laboratory may issue a certificate |
 | "Too close to call" | "Indeterminate" | It is a decision, and needs a name that can be printed |
+| "Part", "device" | "Unit under test (UUT)" | One word for one thing, whether it is a resistor or an instrument |
 | "Voltage under test" | "Voltage source", "Current source" | It names what the thing is |
 | "Calibration overdue" | "Past due" | A date has passed. That alone does not make an instrument wrong |
 | "What can be trusted" | "Calibration status" | Trust is for the user to decide |
 
 ## Views we would like argued with
 
-1. **Calibration, verification and adjustment are kinds of experiment.** They have a group in the list and no area of their own, so nothing has to be named after one of them.
+1. **Calibration, verification and adjustment are kinds of experiment.** They have a group in the list, called *Service*, and no area of their own, so nothing has to be named after one of them.
 2. **"Pass" should need the uncertainty as well as the error.** If the uncertainty reaches past the limit, the answer is *indeterminate*. The rule used is printed with the result.
-3. **"Limit" is overloaded.** A source has a compliance, an instrument has limits of error, a part has ratings, and a plan has a highest permitted output.
+3. **"Limit" is overloaded.** A source has a compliance, an instrument has limits of error, a UUT has ratings, and a plan has a highest permitted output.
 4. **Drift needs care.** Watching a reference with one meter shows a change. It does not say which of the two drifted. The screen should say *change* until there is evidence.
 5. **"Reading" is allowed** in place of *indication*, because everyone uses it. It always means the uncorrected value.
-6. **Unit under test** for an instrument being calibrated, **part** for something measured in an experiment. *DUT* stays out of the screens, and is accepted in protocols.
+6. **Unit under test, UUT for short,** for whatever is measured, calibrated or adjusted. *DUT* stays out of the screens, and is accepted in protocols.
 7. **Translations** come from the VIM's own translations, not from a dictionary.
 
 Point 5 is a third place where we knowingly depart from the VIM.

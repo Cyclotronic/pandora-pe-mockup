@@ -6,7 +6,7 @@ name = "Reference watch"
 group = "References and noise"
 question = "How steady is this voltage reference, and how much of what I see is the meter?"
 
-[part]
+[uut]
 kind = "voltage-reference"
 terminals = ["output-high", "output-low"]
 history = ["powered-on", "powered-off", "moved"]
@@ -59,5 +59,5 @@ from = "watch"
 needs = { meter = 3 }
 
 [simulated]
-part = { kind = "voltage-reference", volts = 10.0, drift_ppm_per_day = 0.1 }
+uut = { kind = "voltage-reference", volts = 10.0, drift_ppm_per_day = 0.1 }
 expect = { "Drift" = { value = 0.1, within = 0.02 } }

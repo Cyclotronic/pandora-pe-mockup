@@ -6,7 +6,7 @@ name = "MOSFET output curves"
 group = "Transistors"
 question = "How much current flows for each gate voltage?"
 
-[part]
+[uut]
 kind = "mosfet-n"
 terminals = ["drain", "gate", "source"]
 
@@ -53,5 +53,5 @@ use = "slope-resistance"
 from = "curves"
 
 [simulated]
-part = { kind = "mosfet-n", threshold = 1.5, k = 0.02 }
+uut = { kind = "mosfet-n", threshold = 1.5, k = 0.02 }
 expect = { "On-resistance" = { value = 20.0, within = 2.0 } }

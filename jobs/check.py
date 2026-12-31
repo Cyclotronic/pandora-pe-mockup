@@ -20,18 +20,18 @@ def strings(x):
 
 def faults(j):
     out, roles, settings = [], j.get("roles", {}), j.get("settings", {})
-    ratings, terms = j["part"].get("ratings", []), j["part"].get("terminals", [])
+    ratings, terms = j["uut"].get("ratings", []), j["uut"].get("terminals", [])
     steps = list(flat(j.get("steps", [])))
     names = [s["name"] for s, _ in steps]
     if len(set(names)) != len(names): out.append("two steps share a name")
     for s in strings(j):
         if s.startswith("$") and s[1:] not in settings: out.append(f"unknown setting {s}")
-        if re.fullmatch(r"part\.\w+", s) and s[5:] not in ratings: out.append(f"the part has no {s[5:]}")
+        if re.fullmatch(r"uut\.\w+", s) and s[4:] not in ratings: out.append(f"the UUT has no {s[4:]}")
     for n, r in roles.items():
         if r["capability"] not in CAPS: out.append(f"{n}: unknown capability")
         if r["capability"] in ("source", "sink") and "limit" not in r: out.append(f"{n}: an output needs a limit")
         for t in r.get("between", []):
-            if t not in terms and t.split(".")[0] not in roles: out.append(f"{n}: the part has no terminal {t}")
+            if t not in terms and t.split(".")[0] not in roles: out.append(f"{n}: the UUT has no terminal {t}")
     def known(role, where):
         if role.split(".")[0] not in roles: out.append(f"{where}: no role {role}")
     for s, depth in steps:
@@ -49,7 +49,7 @@ def faults(j):
         if s["do"] == "read" and not (s.get("until") or s.get("count")): out.append(f"{w}: reading never ends")
         if s.get("after_restart") == "resume" and any(roles[r]["capability"] in ("source", "sink") for r in roles): out.append(f"{w}: resumes by itself with an output")
     for g in j.get("guards", []): known(g["watch"], "guard")
-    if j["part"]["kind"] == "battery-cell":
+    if j["uut"]["kind"] == "battery-cell":
         for q in ("temperature", "dc_volts"):
             if not any(g["watch"].endswith(q) and g["then"] == "stop" for g in j.get("guards", [])): out.append(f"a battery needs a stop on {q}")
     for r in j.get("results", []):
@@ -80,7 +80,7 @@ def fit(j, bench):
     """One instrument for each role, no instrument twice. Returns the choice, or what is missing."""
     want, missing = [], []
     for n, r in j["roles"].items():
-        if r.get("optional") or r.get("is_part"): continue
+        if r.get("optional") or r.get("is_uut"): continue
         no = {i: why_not(j, r, b) for i, b in bench.items()}
         have = [i for i in bench if not no[i]]
         near = "; ".join(f"{bench[i]['name']} {w}" for i, w in no.items() if w and w != "function")

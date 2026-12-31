@@ -6,14 +6,14 @@ name = "Battery charge and discharge cycles"
 group = "Batteries"
 question = "How much charge does this cell hold, and how fast is it fading?"
 
-[part]
+[uut]
 kind = "battery-cell"
 terminals = ["plus", "minus"]
 ratings = ["chemistry", "capacity_ah", "max_volts", "min_volts", "max_charge_amps", "max_discharge_amps", "max_celsius"]
 
 [settings]
-charge_amps = { label = "Charge current", unit = "A", default = 0.5, min = 0.001, max = "part.max_charge_amps" }
-discharge_amps = { label = "Discharge current", unit = "A", default = 0.5, min = 0.001, max = "part.max_discharge_amps" }
+charge_amps = { label = "Charge current", unit = "A", default = 0.5, min = 0.001, max = "uut.max_charge_amps" }
+discharge_amps = { label = "Discharge current", unit = "A", default = 0.5, min = 0.001, max = "uut.max_discharge_amps" }
 finish_amps = { label = "Charge ends below", unit = "A", default = 0.05, min = 0.0001, max = 1.0 }
 cycles = { label = "Cycles", unit = "", default = 3, min = 1, max = 2000 }
 
@@ -39,22 +39,22 @@ between = ["plus", "minus"]
 [roles.cell_temperature]
 capability = "measure"
 functions = ["temperature"]
-on = "part"
+on = "uut"
 
 [[guards]]
 watch = "cell_temperature.temperature"
-above = "part.max_celsius"
+above = "uut.max_celsius"
 then = "stop"
 
 [[guards]]
 watch = "cell_volts.dc_volts"
-above = "part.max_volts"
+above = "uut.max_volts"
 margin = 0.02
 then = "stop"
 
 [[guards]]
 watch = "cell_volts.dc_volts"
-below = "part.min_volts"
+below = "uut.min_volts"
 margin = 0.05
 then = "stop"
 
@@ -73,7 +73,7 @@ times = "$cycles"
 name = "charge"
 do = "hold"
 role = "charger"
-level = "part.max_volts"
+level = "uut.max_volts"
 read = [{ roles = ["charger", "cell_volts", "cell_temperature"], every_s = 1.0 }]
 until = [{ watch = "charger.dc_current", below = "$finish_amps", for_s = 10.0 }]
 at_most_s = 36000.0
@@ -90,7 +90,7 @@ do = "hold"
 role = "load"
 level = "$discharge_amps"
 read = [{ roles = ["load", "cell_volts", "cell_temperature"], every_s = 1.0 }]
-until = [{ watch = "cell_volts.dc_volts", below = "part.min_volts" }]
+until = [{ watch = "cell_volts.dc_volts", below = "uut.min_volts" }]
 at_most_s = 36000.0
 
 [[steps.steps]]
@@ -116,5 +116,5 @@ from = ["charge", "discharge"]
 per = "cycles"
 
 [simulated]
-part = { kind = "battery-cell", capacity_ah = 1.0 }
+uut = { kind = "battery-cell", capacity_ah = 1.0 }
 expect = { "Capacity" = { value = 1.0, within = 0.02 } }

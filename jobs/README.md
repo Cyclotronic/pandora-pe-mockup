@@ -2,11 +2,11 @@
 
 **Design for review.** The six samples and `check.py` test the idea on paper. They are not product code.
 
-A **job** is one file. It says what is asked, what part it is about, what kinds of instrument it needs, the steps, when to stop, and what answer comes out. It
-never names an instrument model or a command. The engine turns a job, a part and a bench into the frozen plan that it already knows how to run.
+A **job** is one file. It says what is asked, what unit under test (UUT) it is about, what kinds of instrument it needs, the steps, when to stop, and what answer comes out. It
+never names an instrument model or a command. The engine turns a job, a UUT and a bench into the frozen plan that it already knows how to run.
 
 ```text
-job + part + settings + bench  ->  match  ->  check  ->  frozen plan  ->  run  ->  record  ->  results
+job + UUT + settings + bench  ->  match  ->  check  ->  frozen plan  ->  run  ->  record  ->  results
 ```
 
 ## The six samples
@@ -18,9 +18,9 @@ Chosen to be as unlike each other as possible.
 | [`mosfet-output`](samples/mosfet-output.toml) | Two sources, nested sweep, seconds long |
 | [`reference-watch`](samples/reference-watch.toml) | No output, 1 to 4 meters in one role, two reading rates, no fixed end, resumes after a restart |
 | [`clock-against-gps`](samples/clock-against-gps.toml) | Time instead of volts, an instrument that provides rather than measures |
-| [`battery-cycle`](samples/battery-cycle.toml) | Repeats, steps that end on a condition, safety stops, ratings from the part, unattended |
+| [`battery-cycle`](samples/battery-cycle.toml) | Repeats, steps that end on a condition, safety stops, ratings from the UUT, unattended |
 | [`regulator-load`](samples/regulator-load.toml) | An output left on while something else sweeps |
-| [`supply-verification`](samples/supply-verification.toml) | A verification: the part is itself an instrument, limits come from its definition |
+| [`supply-verification`](samples/supply-verification.toml) | A verification: the UUT is itself an instrument, limits come from its definition |
 
 One format holds all six. `python3 check.py` confirms that they are consistent, catches eight deliberate mistakes in the battery job, and says what a sample bench could run.
 
@@ -29,13 +29,13 @@ One format holds all six. `python3 check.py` confirms that they are consistent, 
 | Section | Says |
 |---|---|
 | Top | `kind` (`experiment`, `calibration`, `verification`, `adjustment`), name, revision, and the **question** in plain words |
-| `part` | What kind of thing, its terminals, and which ratings must be known before starting |
-| `settings` | What the operator may change, with units and hard ends. An end may come from the part's rating |
+| `uut` | What kind of thing, its terminals, and which ratings must be known before starting |
+| `settings` | What the operator may change, with units and hard ends. An end may come from the UUT's rating |
 | `roles` | What is needed: capability, functions, terminals, limit, resolution, how many, whether calibrated |
 | `guards` | Watched all through the run. Any one stops it. **A reading that goes missing counts as a stop** |
 | `steps` | Nine kinds, below |
 | `graphs`, `results` | What to show and work out. `live` results update during the run |
-| `simulated` | A simulated part and the known answer. **A job without one is not offered** |
+| `simulated` | A simulated UUT and the known answer. **A job without one is not offered** |
 
 | Step | Does | Engine today |
 |---|---|---|
@@ -81,14 +81,16 @@ any lab.
    size and resolution, and the reason for refusing an instrument must be shown.
 2. **An electronic load is not a source with a minus sign.** Off means something different, and it cannot make a cell safe by itself. It needs its own capability, `sink`.
 3. **Something that provides a signal,** such as a GPS clock, is neither measured nor sourced under a limit. It needs `provide-time`.
-4. **The part needs ratings, not just a name.** Battery limits belong to the cell. The job refuses to start until they are filled in.
+4. **The UUT needs ratings, not just a name.** Battery limits belong to the cell. The job refuses to start until they are filled in.
 5. **The order belongs to the file.** One procedure may calibrate, adjust and calibrate again. Another may only adjust. The program neither adds a step nor insists on one. If a step depends on
    an earlier result, the file says so, and both ways are written out before the run. *This replaces an earlier rule that files must not branch, and the samples do not show it yet.*
 6. **A calibration never types in its limits.** They come from the instrument's definition, so one verification serves every supply Pandora knows. A procedure with
    `checked_against_source = false` can be tried in simulation but cannot run on a real instrument.
-7. **Resuming after a restart is only for jobs with no output.** Anything that was driving a part stays off and says so.
+7. **Resuming after a restart is only for jobs with no output.** Anything that was driving a UUT stays off and says so.
 8. **How to run is not in the file.** The operator is asked: autonomously, or step by step? The same file does both.
 9. **"Between which terminals" makes the wiring drawing.** The picture in Configure can be drawn from the job, and two roles on the same terminals can be checked. A terminal takes any number of instruments.
+10. **Work done by hand is a step in the file,** a gate. It says what to set and what to read, and nothing runs past it until a person has done it. *The samples do not show it yet.*
+11. **Nothing is hidden.** A rule that leaves out, corrects or replaces a reading is written in the file and named in the result. A change asked for by an LLM is shown and approved first.
 
 ## Making a new one
 
@@ -107,7 +109,7 @@ Definition <- Instrument -> Connection -> (this computer, gateway, listener)
                   |  \-> Status history (verified, adjusted, repaired, moved)
 Place -> Sensors  |
                   v
-Job (revision) -> Run <- Part -> Part history (powered on, damaged, rating changed)
+Job (revision) -> Run <- UUT -> UUT history (powered on, damaged, rating changed)
                    |
                    v
        Readings -> Results (analysis, revision, settings) -> Report -> Status history
@@ -120,9 +122,9 @@ Case or Project -> its Jobs and Runs, in order, with decisions and who made them
 | Which results relied on this meter before it was adjusted? | Status history to runs to results |
 | This definition was wrong. What is affected? | Definition revision to runs. Results are marked, never silently changed |
 | Can I believe this number? | Result to readings, instrument status, conditions at the time |
-| What has happened to this part? | Its runs and its history together |
+| What has happened to this UUT? | Its runs and its history together |
 
-**An instrument can be a part.** Watching a meter's stability uses the same instrument record, so its runs, calibrations and repairs are one history.
+**An instrument can be a UUT.** Watching a meter's stability uses the same instrument record, so its runs, calibrations and repairs are one history.
 
 ## What is kept with each run
 
@@ -130,7 +132,7 @@ The engine's run file already holds the instruments with serial and definition c
 output ended. Add:
 
 - the job, with its revision and full text, and the settings used
-- the part, with its ratings and history up to that moment
+- the UUT, with its ratings and history up to that moment
 - each instrument's calibration status at the start
 - conditions through the run, as readings
 - the case or project, and the run it was repeated from

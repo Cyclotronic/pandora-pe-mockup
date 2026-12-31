@@ -6,7 +6,7 @@ name = "Clock against GPS"
 group = "Frequency and time"
 question = "How far does this oscillator wander from GPS?"
 
-[part]
+[uut]
 kind = "oscillator"
 terminals = ["one-pulse-per-second"]
 
@@ -45,5 +45,5 @@ from = "compare"
 floor = "counter"
 
 [simulated]
-part = { kind = "oscillator", offset = 1e-10 }
+uut = { kind = "oscillator", offset = 1e-10 }
 expect = { "Frequency offset" = { value = 1e-10, within = 1e-12 } }

@@ -35,7 +35,7 @@ own pace, because the others depend only on its format.
 | **Instruments** | What each model can do, its limits, its commands and its quirks, from the makers' documents and from experience | Communications | In progress |
 | **Communications** | GPIB, serial, Ethernet, USB and VISA, and each gateway's own protocol | Nothing | Partly built, needs a maintainer |
 | **Communication setup tools** | Finding and configuring gateways and adapters | Communications | Partly built, needs a maintainer |
-| **Experiments** | The [job files](../jobs/README.md) for finding out about a part | Instruments, analyses, parts | Six samples, needs a maintainer |
+| **Experiments** | The [job files](../jobs/README.md) for finding out about a unit under test | Instruments, analyses, kinds of UUT | Six samples, needs a maintainer |
 | **Calibrations and adjustments** | Procedures checked against their source, and reviewed adjustments | Instruments, specifications | Exists in released Pandora, needs a maintainer |
 
 Proposed in addition:
@@ -43,8 +43,8 @@ Proposed in addition:
 | Library | Why it should be separate |
 |---|---|
 | **Analyses** | Noise, stability, fits, battery and clock math. The same calculation must serve experiments, calibration and logs, and be tested against known answers |
-| **Specifications and standards** | Published specifications, calibration reports and history. It lets a logger correct for a meter's known drift, and a report state its uncertainty |
-| **Parts** | Kinds of part with their terminals, ratings and symbols. The battery limits come from here |
+| **Specifications and standards** | Published specifications, calibration reports and history. It gives a logger the correction for a meter's known drift, and a report state its uncertainty |
+| **Kinds of UUT** | Resistors, transistors, cells, references and so on, with their terminals, ratings and symbols. The battery limits come from here |
 | **Wiring and fixtures** | Leads, switches, bridges and fixtures, including instruments made of several instruments |
 | **Simulators** | One for each instrument, written separately from its definition, so that each checks the other |
 | **Reports** | Layouts for results and reports |
@@ -62,7 +62,7 @@ history. Those are shared, so a new adapter or a corrected driver reaches every 
 ## An experiment, step by step
 
 1. **Set up the lab once.** Instruments, connections and sensors live there and nowhere else.
-2. **Choose an experiment** from the whole list, whatever your lab holds. The list shows no instruments.
+2. **Choose an experiment** from the whole list, whatever your lab holds. The list shows no instruments. A filter, off at first, keeps only those your lab has the instruments for.
 3. **Configure it:** the settings, and which instrument from your lab goes on each terminal.
 4. **Press Run.** If something is missing, unsuitable or in use, one message lists everything to fix. Nothing starts until it is right.
 5. **"Should I run this autonomously or step by step?"** Autonomously goes to the end by itself. Step by step waits before each step. An experiment can remember the answer.
@@ -72,11 +72,11 @@ Taking an instrument out of the lab changes no experiment. One that used it keep
 
 ## Calibration and adjustment are experiments
 
-They are kinds of experiment, chosen from the same list and run by the same steps. What differs is in their files, not in the program.
+They are kinds of experiment, grouped as **Service** in the same list and run by the same steps. What differs is in their files, not in the program.
 
 | Kind | Asks | Changes the instrument | Result |
 |---|---|---|---|
-| Measuring a part | What is this part like? | No | Curves, values, comparison |
+| Measuring | What is this unit under test like? | No | Curves, values, comparison |
 | **Calibration** | What are this instrument's errors? | No | Errors, with uncertainty |
 | **Verification** | Are they within the stated limits? | No | A decision, with the rule it used |
 | **Adjustment** | None. It makes the instrument indicate what it should | Yes | What was changed |
@@ -92,21 +92,36 @@ They are kinds of experiment, chosen from the same list and run by the same step
 
 The words are used exactly: see [Language](language.md). The protocol language comes from Pandora's calibration suite.
 
-An instrument can also be the part in any other experiment, as when its stability is watched for a month. It is the same record either way.
+An instrument can also be the unit under test in any other experiment, as when its stability is watched for a month. It is the same record either way.
 
-## Parts, terminals and instruments
+## Instruments worked by hand
 
-- A part has named terminals. **Any terminal takes any number of instruments:** two terminals do not mean two instruments.
-- Known parts bring their terminals with them. A **custom multi-terminal** part has as many as you add, with your names. A Zener reference with three outputs and three meters is one experiment.
+A standard cell, a divider or an analog meter has no connection. It is listed in the Lab like any other, and so are leads and fixtures.
+
+1. **A gate is a step where a person does something.** It says what to set and what to read, takes the reading, and only then goes on.
+2. **A gate always stops the run,** autonomous or not. The number of stops is shown before the run starts.
+3. **A typed reading is marked as typed,** in the record and in the report. One far from the expected value is asked for twice.
+4. **While a gate waits, the outputs keep their limits** and the screen says which are on.
+
+## Working on the data
+
+1. **Readings are stored as they were read,** and are never changed.
+2. **A corrected reading is stored beside its reading,** with the correction, where it came from and its date. Both are shown, and the user chooses what to use.
+3. **Tools make new series,** such as an average, a straight line removed, or far readings left out. Each names what it was made from and how, and can be removed without loss.
+
+## Units under test, terminals and instruments
+
+- A unit under test (UUT) has named terminals. **Any terminal takes any number of instruments:** two terminals do not mean two instruments.
+- Known kinds bring their terminals with them. A **custom multi-terminal** UUT has as many as you add, with your names. A Zener reference with three outputs and three meters is one experiment.
 - A terminal can have an expected value. A reading far from it is marked on the drawing.
-- *Voltage source* and *current source* are parts too, for whatever is being recorded.
+- *Voltage source* and *current source* are kinds of UUT too, for whatever is being recorded.
 
 ## Kinds of experiment planned
 
 | Family | Examples |
 |---|---|
 | Calibration and adjustment | Calibrate, verify, adjust, or any order of them that a procedure sets |
-| Semiconductors and parts | Diode, MOSFET and bipolar curves, leakage, resistance, solar cells, capacitors, regulators |
+| Semiconductors and components | Diode, MOSFET and bipolar curves, leakage, resistance, solar cells, capacitors, regulators |
 | References and noise | Drift, low-frequency noise, Allan deviation, one reference read by several meters |
 | Frequency and time | Oscillator stability, GPS clocks, holdover |
 | Batteries | Capacity, charging, cycling, pulse resistance |
@@ -147,7 +162,11 @@ They use the same commands as the window, so they can do nothing the window cann
 | Look at the lab, runs and results; analyze; write reports; draft an experiment; run it on simulated instruments | Nothing more |
 | Record from real instruments without an output | You turn this on once |
 | Anything with an output | Your approval of that exact plan |
+| Change an experiment, a procedure, a rule or an analysis | Your approval of that change, shown line by line |
 | Adjust, or change stored constants | Not offered |
+
+**No hidden logic.** A change shows what was, what it would become, why it is asked for and what it would do. A new rule is marked as one, and can be refused while the rest is approved. Every
+request stays in the history, approved or refused, with who asked and who decided. Runs already made keep the version they used.
 
 Text in data files and instrument replies is data to an LLM, never an instruction.
 
@@ -179,8 +198,7 @@ Every definition and job is tested against simulated instruments with a known an
 2. **One window or several.** Proposed: one window, with each tool isolated so that a crash in one does not stop another's run.
 3. **When to build the background service.** Before the first joined-up version, or after?
 4. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.
-5. **Readings typed in by hand,** for instruments with no connection. Proposed: allowed, and marked as such.
-6. **Does calibration need a place of its own?** Proposed: no. It is a group in the list of experiments. If that gets in the way, it becomes a separate tree over the same core.
+5. **Does calibration need a place of its own?** Proposed: no. It is a group in the list of experiments, called Service. If that gets in the way, it becomes a separate tree over the same core.
    Also whether *job* is the right word for the file.
-7. **Who maintains each library.**
-8. **Should the experiment list say anything about your lab,** such as which ones could run now? At present it does not.
+6. **Who maintains each library.**
+7. **Which tools for working on data come first.**
