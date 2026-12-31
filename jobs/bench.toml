@@ -31,3 +31,13 @@ max_amps = 60.0
 [counter]
 name = "Pendulum CNT-91"
 measure = ["frequency", "time_interval"]
+[hand_source]
+name = "Fluke 343A"
+source = ["source_voltage"]
+max_amps = 0.02
+calibrated = true
+by_hand = true
+[hand_meter]
+name = "Fluke 895A"
+measure = ["dc_volts"]
+by_hand = true

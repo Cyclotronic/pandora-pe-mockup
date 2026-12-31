@@ -35,7 +35,7 @@ own pace, because the others depend only on its format.
 | **Instruments** | What each model can do, its limits, its commands and its quirks, from the makers' documents and from experience | Communications | In progress |
 | **Communications** | GPIB, serial, Ethernet, USB and VISA, and each gateway's own protocol | Nothing | Partly built, needs a maintainer |
 | **Communication setup tools** | Finding and configuring gateways and adapters | Communications | Partly built, needs a maintainer |
-| **Experiments** | The [job files](../jobs/README.md) for finding out about a unit under test | Instruments, analyses, kinds of UUT | Six samples, needs a maintainer |
+| **Experiments** | The [job files](../jobs/README.md) for finding out about a unit under test | Instruments, analyses, kinds of UUT | Seven samples, needs a maintainer |
 | **Calibrations and adjustments** | Procedures checked against their source, and reviewed adjustments | Instruments, specifications | Exists in released Pandora, needs a maintainer |
 
 Proposed in addition:
@@ -102,6 +102,7 @@ A standard cell, a divider or an analog meter has no connection. It is listed in
 2. **A gate always stops the run,** autonomous or not. The number of stops is shown before the run starts.
 3. **A typed reading is marked as typed,** in the record and in the report. One far from the expected value is asked for twice.
 4. **While a gate waits, the outputs keep their limits** and the screen says which are on.
+5. **A gate holds up its own run and nothing else.** Everything else can be used while it waits, and a sign that somebody is needed shows on every screen.
 
 ## Working on the data
 
@@ -180,6 +181,33 @@ Text in data files and instrument replies is data to an LLM, never an instructio
 | A new analysis, step or instrument language | Code once, then every job can use it |
 
 Every definition and job is tested against simulated instruments with a known answer before it is offered.
+
+## Teaching it a new model
+
+A definition is made on the screen, in six pages, or by writing the file.
+
+1. **Start from the nearest model.** Models of one family share their commands, so often only the limits differ.
+2. **Every limit names its source:** a document and its section, or the instrument itself.
+3. **A definition for a source must say how the output is turned off** and how that is confirmed.
+4. **It is tried in order:** replies first, with no output; then the output at 0 V, with nothing connected; then, by choice, against a meter.
+5. **Anything missing keeps the model in simulation.** It is saved, says what is missing, and is never used on a real instrument until that is done.
+6. **An LLM may draft one from a manual.** Each line stays a draft until a person has checked it.
+7. **What was sent and answered is kept with it,** as evidence for the library's maintainer. Serial numbers, the lab and its readings are not sent.
+
+## Projects and saving
+
+- A **project** holds units under test, their experiments, all runs, and notes of what was decided. The lab belongs to no project.
+- **Runs and setups are kept as they happen.** Nothing depends on pressing Save.
+- **Save** makes one of three things: a *version* to come back to, an *experiment of your own* in the list, or an *archive*, one file to keep or send.
+- **Going back to a version** changes the setup and never the runs. What you had becomes a version first.
+- An experiment of your own keeps roles and settings, not instruments, so it works in another lab.
+
+## Tools with their own window, and the console
+
+- Tools that exist already open in their own window until their screens move in. **They reserve their instruments** like any run, and their runs arrive in Data.
+- **The console sends one command to one instrument.** It says what the command does before sending, asks for errors afterwards where the model can be asked, and keeps all of it in the instrument's history.
+- A command that acts on an output, or is not in the definition, needs a second yes. An LLM cannot send either.
+- An experiment sets each instrument up afresh, so nothing done in the console carries over.
 
 ## Where it stands
 

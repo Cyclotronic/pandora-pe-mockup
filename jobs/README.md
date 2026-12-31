@@ -1,6 +1,6 @@
 # Jobs: how an experiment or a calibration is defined
 
-**Design for review.** The six samples and `check.py` test the idea on paper. They are not product code.
+**Design for review.** The seven samples and `check.py` test the idea on paper. They are not product code.
 
 A **job** is one file. It says what is asked, what unit under test (UUT) it is about, what kinds of instrument it needs, the steps, when to stop, and what answer comes out. It
 never names an instrument model or a command. The engine turns a job, a UUT and a bench into the frozen plan that it already knows how to run.
@@ -9,7 +9,7 @@ never names an instrument model or a command. The engine turns a job, a UUT and 
 job + UUT + settings + bench  ->  match  ->  check  ->  frozen plan  ->  run  ->  record  ->  results
 ```
 
-## The six samples
+## The seven samples
 
 Chosen to be as unlike each other as possible.
 
@@ -21,8 +21,9 @@ Chosen to be as unlike each other as possible.
 | [`battery-cycle`](samples/battery-cycle.toml) | Repeats, steps that end on a condition, safety stops, ratings from the UUT, unattended |
 | [`regulator-load`](samples/regulator-load.toml) | An output left on while something else sweeps |
 | [`supply-verification`](samples/supply-verification.toml) | A verification: the UUT is itself an instrument, limits come from its definition |
+| [`reference-by-hand`](samples/reference-by-hand.toml) | Instruments with no connection: gates that say what to do and take a typed reading |
 
-One format holds all six. `python3 check.py` confirms that they are consistent, catches eight deliberate mistakes in the battery job, and says what a sample bench could run.
+One format holds all seven. `python3 check.py` confirms that they are consistent, catches eleven deliberate mistakes, and says what a sample bench could run.
 
 ## What a job contains
 
@@ -33,7 +34,7 @@ One format holds all six. `python3 check.py` confirms that they are consistent, 
 | `settings` | What the operator may change, with units and hard ends. An end may come from the UUT's rating |
 | `roles` | What is needed: capability, functions, terminals, limit, resolution, how many, whether calibrated |
 | `guards` | Watched all through the run. Any one stops it. **A reading that goes missing counts as a stop** |
-| `steps` | Nine kinds, below |
+| `steps` | Ten kinds, below |
 | `graphs`, `results` | What to show and work out. `live` results update during the run |
 | `simulated` | A simulated UUT and the known answer. **A job without one is not offered** |
 
@@ -45,6 +46,7 @@ One format holds all six. `python3 check.py` confirms that they are consistent, 
 | `set` | Puts an output at a level and leaves it on until the run ends | No |
 | `hold` | Puts an output at a level until a condition, then turns it off. Must have a longest time | No |
 | `ask` | Waits for the operator's answer | Shows a note, does not wait |
+| `gate` | Says what to do by hand, takes the readings that are typed, and asks twice about one that is far off | No |
 | `repeat` | Does its steps again. One deep only | No |
 | `check` | Compares the subject with a reference at points, against limits | No, but the acceptance math exists |
 | `adjust` | Runs one reviewed adjustment in driver code | No, by design |
@@ -89,7 +91,9 @@ any lab.
 7. **Resuming after a restart is only for jobs with no output.** Anything that was driving a UUT stays off and says so.
 8. **How to run is not in the file.** The operator is asked: autonomously, or step by step? The same file does both.
 9. **"Between which terminals" makes the wiring drawing.** The picture in Configure can be drawn from the job, and two roles on the same terminals can be checked. A terminal takes any number of instruments.
-10. **Work done by hand is a step in the file,** a gate. It says what to set and what to read, and nothing runs past it until a person has done it. *The samples do not show it yet.*
+10. **Work done by hand is a step in the file,** a gate. It says what to set and what to read, and nothing runs past it until a person has done it.
+    In the file a role says `by_hand = true` if it may be filled that way. If the instrument chosen for it has a connection after all, the gate does the setting and the reading itself, and stops only for what is
+    left, such as moving a lead.
 11. **Nothing is hidden.** A rule that leaves out, corrects or replaces a reading is written in the file and named in the result. A change asked for by an LLM is shown and approved first.
 
 ## Making a new one
@@ -160,5 +164,4 @@ Two real cases that this format cannot express. Both should be added as samples.
 ## Open questions
 
 1. Is **job** the right word? "Experiment" and "Calibration" are what the screens say; "job" is only for the file.
-2. Should a job allow a role to be filled by hand, for analog meters and others without a connection? Proposed: yes, as typed readings marked *entered by hand*.
-3. How strict to be about calibration in experiments: proposed to warn and record, never to block.
+2. How strict to be about calibration in experiments: proposed to warn and record, never to block.

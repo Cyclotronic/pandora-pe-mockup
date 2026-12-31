@@ -1,9 +1,9 @@
 """Paper check of the job format: does each sample hold together, and what could a bench run? Not product code."""
 import copy, itertools, pathlib, re, tomllib
 here = pathlib.Path(__file__).resolve().parent
-STEPS = {"sweep", "read", "wait", "set", "hold", "ask", "repeat", "check", "adjust"}
+STEPS = {"sweep", "read", "wait", "set", "hold", "ask", "gate", "repeat", "check", "adjust"}
 CAPS = {"measure", "source", "sink", "read-environment", "provide-time"}
-ANALYSES = {"slope-resistance", "drift", "allan", "three-cornered-hat", "time-deviation", "charge-integral", "coulombic-efficiency", "line", "acceptance"}
+ANALYSES = {"slope-resistance", "drift", "allan", "three-cornered-hat", "time-deviation", "charge-integral", "coulombic-efficiency", "line", "acceptance", "reversal-difference"}
 
 
 def flat(steps, depth=0):
@@ -46,6 +46,12 @@ def faults(j):
         if s["do"] == "hold" and not ("until" in s and "at_most_s" in s): out.append(f"{w}: an output is held with no end or no longest time")
         for u in s.get("until", []):
             if "watch" in u: known(u["watch"], w)
+        if s["do"] == "gate":
+            if not s.get("text"): out.append(f"{w}: a gate that does not say what to do")
+            for q in [*s.get("set", {}), *s.get("read", [])]:
+                known(q, w)
+                if q in roles and not roles[q].get("by_hand"): out.append(f"{w}: {q} is not worked by hand")
+            if s.get("read") and not ("expect" in s and "within" in s): out.append(f"{w}: a typed reading with nothing to compare it with")
         if s["do"] == "read" and not (s.get("until") or s.get("count")): out.append(f"{w}: reading never ends")
         if s.get("after_restart") == "resume" and any(roles[r]["capability"] in ("source", "sink") for r in roles): out.append(f"{w}: resumes by itself with an output")
     for g in j.get("guards", []): known(g["watch"], "guard")
@@ -67,6 +73,7 @@ def why_not(j, r, b):
     """Why this instrument cannot fill this role, or nothing."""
     key = r["capability"]
     if not set(r["functions"]) <= set(b.get(key, [])) or not set(r.get("also_reads", [])) <= set(b.get("reads", [])): return "function"
+    if b.get("by_hand") and not r.get("by_hand"): return "is worked by hand"
     if r.get("calibrated") and not b.get("calibrated"): return "not calibrated"
     limit = r.get("limit")
     if isinstance(limit, str) and limit.startswith("$"): limit = j["settings"][limit[1:]]["default"]
@@ -105,7 +112,9 @@ if __name__ == "__main__":
     tries = {"no temperature stop": lambda x: x["guards"].pop(0), "charge never ends": lambda x: x["steps"][1]["steps"][0].pop("until"), "no longest time": lambda x: x["steps"][1]["steps"][0].pop("at_most_s"),
              "no current limit": lambda x: x["roles"]["charger"].pop("limit"), "misspelled role": lambda x: x["steps"][1]["steps"][2].update(role="laod"), "misspelled setting": lambda x: x["roles"]["load"].update(limit="$amps"),
              "resumes a charge by itself": lambda x: x["steps"][1]["steps"][0].update(after_restart="resume"), "result from a missing step": lambda x: x["results"][0].update({"from": "disharge"})}
-    print("\nDeliberate mistakes in the battery job:")
-    for n, c in tries.items():
-        f = broken(c); bad += not f; print(f"  {n}: {f[0] if f else 'NOT CAUGHT'}")
+    g = jobs["reference-by-hand"]
+    gates = {"a gate that says nothing": lambda x: x["steps"][0].pop("text"), "typed reading, nothing to compare": lambda x: x["steps"][1].pop("expect"), "a gate on a connected instrument": lambda x: x["roles"]["detector"].pop("by_hand")}
+    print("\nDeliberate mistakes in the battery job, then in the one done by hand:")
+    for n, c, base in [(n, c, b) for n, c in tries.items()] + [(n, c, g) for n, c in gates.items()]:
+        f = broken(c, base); bad += not f; print(f"  {n}: {f[0] if f else 'NOT CAUGHT'}")
     raise SystemExit(bool(bad))

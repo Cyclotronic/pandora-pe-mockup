@@ -11,7 +11,7 @@ calibration, adjustment and long recordings, with whatever instruments you have.
 | **[Flow charts](https://pe.1e-6.net/flow)** | What it is made of, and how work moves through it |
 | **[Architecture](docs/architecture.md)** | The parts, the rules between them, and the open decisions |
 | **[Language](docs/language.md)** | What each word means here. Calibration is not adjustment |
-| **[Jobs](jobs/README.md)** | How an experiment or calibration is defined, with six samples |
+| **[Jobs](jobs/README.md)** | How an experiment or calibration is defined, with seven samples |
 
 To view it on your own computer, download the repository and open `index.html`.
 
@@ -30,6 +30,9 @@ The sample lab has one source, three meters, one temperature controller, and two
 9. **Lab**, *Add an instrument*: add a second source, and the MOSFET curves can run.
 10. Choose *DC voltage verification* with the Fluke 895A as the reference, and run it autonomously. It stops at each point for a reading.
 11. **Access**, *Requests*: an LLM asks to change an experiment. Read what it would do, decide, and look in *History*.
+12. **Libraries**, *Teach it a new one*: teach Pandora a model it does not know. One limit has no source. See what happens if you leave it so.
+13. **Home**, *Tools*: open *Pandora-Calibration*, then look at the Fluke 8508A in the Lab. Then try the *Console*.
+14. **Experiments**, *Save* and *Projects*: keep a version, make an experiment of your own, and open another project.
 
 ## Reviewing
 

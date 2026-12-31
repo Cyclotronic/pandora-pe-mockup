@@ -1,0 +1,67 @@
+schema = 1
+kind = "experiment"
+id = "reference-by-hand"
+revision = 1
+name = "Reference against a source, read by hand"
+group = "References and noise"
+question = "How far is this reference from a known voltage?"
+
+# Every instrument here may be one with no connection. A person sets it, reads it and types the reading.
+# Swapping the two leads at the detector and averaging takes out the detector's zero and most of the leads' thermal voltage.
+
+[uut]
+kind = "voltage-reference"
+terminals = ["output-high", "output-low"]
+
+[settings]
+volts = { label = "Nominal voltage", unit = "V", default = 10.0, min = 0.1, max = 10.0 }
+near = { label = "Ask again if a reading is beyond", unit = "V", default = 0.001, min = 1e-6, max = 1.0 }
+
+[roles.known]
+capability = "source"
+functions = ["source_voltage"]
+between = ["output-high", "output-low"]
+limit = 0.01
+calibrated = true
+by_hand = true
+
+[roles.detector]
+capability = "measure"
+functions = ["dc_volts"]
+between = ["output-high", "known.high"]
+by_hand = true
+
+[[steps]]
+name = "connect"
+do = "gate"
+text = "Join the low terminals of the reference and the source. Connect the detector's high to the reference's high, and its low to the source's high."
+
+[[steps]]
+name = "normal"
+do = "gate"
+text = "Set the source, wait until the detector is steady, then read it."
+set = { known = "$volts" }
+read = ["detector"]
+expect = 0.0
+within = "$near"
+
+[[steps]]
+name = "reversed"
+do = "gate"
+text = "Swap the two leads at the detector. Leave everything else alone. Wait until it is steady, then read it."
+read = ["detector"]
+expect = 0.0
+within = "$near"
+
+[[graphs]]
+x = "step"
+y = "detector.dc_volts"
+
+[[results]]
+name = "Reference minus source"
+use = "reversal-difference"
+from = ["normal", "reversed"]
+
+[simulated]
+uut = { kind = "voltage-reference", volts = 10.00005 }
+expect = { "Reference minus source" = { value = 0.00005, within = 0.000005 } }
