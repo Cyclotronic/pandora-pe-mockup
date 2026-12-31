@@ -19,7 +19,7 @@ For review. The [flow charts](https://pe.1e-6.net/flow) show the same thing as p
 | **Lab** | Places and sensors, instruments and wiring, connections, standards and calibration status, listeners | The ways to reach an instrument |
 | **Libraries** | What Pandora knows, in several [separate libraries](#the-libraries) | Each other, as listed there |
 | **Core** | Match, check, reserve, run, record, analyze, report | Lab and Library |
-| **Tools** | Experiments, Calibration, and whatever comes next | Core. A tool never talks to an instrument directly |
+| **Tools** | Experiments, which include calibration and adjustment, and whatever comes next | Core. A tool never talks to an instrument directly |
 | **Data** | Live work, logs, runs, graphs, reports, archives | Core's one record format |
 | **Access** | The window, the command line, and MCP for LLMs | One set of commands beneath all three |
 
@@ -65,45 +65,47 @@ history. Those are shared, so a new adapter or a corrected driver reaches every 
 2. **Choose an experiment** from the whole list, whatever your lab holds. The list shows no instruments.
 3. **Configure it:** the settings, and which instrument from your lab goes on each terminal.
 4. **Press Run.** If something is missing, unsuitable or in use, one message lists everything to fix. Nothing starts until it is right.
-5. **Watch, compare, report.** Other experiments can run meanwhile, on other instruments.
+5. **"Should I run this autonomously or step by step?"** Autonomously goes to the end by itself. Step by step waits before each step. An experiment can remember the answer.
+6. **Watch, compare, report.** The wiring drawing shows each instrument's reading and state, live, so a wrong reading leads straight to the instrument and terminal it came from. Other experiments can run meanwhile, on other instruments.
 
 Taking an instrument out of the lab changes no experiment. One that used it keeps its settings and asks for another when next run. Old results still name the instrument they used.
 
-## Experiments and calibration
+## Calibration and adjustment are experiments
 
-They share every step from matching instruments to recording. The question differs.
+They are kinds of experiment, chosen from the same list and run by the same steps. What differs is in their files, not in the program.
 
-| | Experiment | Calibration |
-|---|---|---|
-| Asks | What is this part like? | What are this instrument's errors? |
-| May be edited | Freely | Not while in use. Procedures are versioned and name their source |
-| Limits | Yours, or the part's ratings | The instrument's published specification |
-| Result | Curves, values, comparison | Errors with their uncertainty, in a report. A verification adds a decision |
-| Afterwards | Nothing changes | **The Lab's record of that instrument changes,** and later work sees it |
+| Kind | Asks | Changes the instrument | Result |
+|---|---|---|---|
+| Measuring a part | What is this part like? | No | Curves, values, comparison |
+| **Calibration** | What are this instrument's errors? | No | Errors, with uncertainty |
+| **Verification** | Are they within the stated limits? | No | A decision, with the rule it used |
+| **Adjustment** | None. It makes the instrument indicate what it should | Yes | What was changed |
 
-Adjustment is a third thing. It writes to the instrument, so it needs a procedure checked against the maker's manual, a backup that has been read back, and its own approval. These words
-are used exactly: see [Language](language.md).
+1. **Each stands alone.** An instrument may be adjusted with no calibration, or calibrated and left as it is, within its limits or not.
+2. **The file sets the order.** Calibrate, adjust and calibrate again is one procedure. Only adjusting is another. The program adds no steps and insists on none.
+3. **What a step really needs is also in the file,** such as a zero before a range adjustment. It is there because the instrument needs it, not because we think it wise.
+4. **They have a fixed list of points,** written as a [protocol](../jobs/README.md#two-ways-to-write-the-steps) and shown written out in full before the run.
+5. **An adjustment backs up the stored values first,** as an ordinary step that needs nobody.
+6. **Procedures are versioned and name the maker's document** they were checked against.
+7. **The Lab's record of the instrument is updated** by the result, and later work sees it. The uncertainty of the reference can be changed afterwards, and every result is worked out again from the same
+   readings.
 
-### A calibration, step by step
+The words are used exactly: see [Language](language.md). The protocol language comes from Pandora's calibration suite.
 
-1. **What:** calibrate, verify or adjust. Say which instrument is the unit under test and which is the reference.
-2. **Connect:** a drawing shows what to wire, lead by lead. The output is off and stays off until you confirm. The highest voltage allowed is worked out from what is connected.
-3. **Test points:** written as a [protocol](../jobs/README.md#two-ways-to-write-the-steps), and shown written out in full before you approve it.
-4. **Run,** as found.
-5. **Results,** with uncertainty. Change where the reference's uncertainty comes from, and every result is worked out again from the same readings.
-6. **Adjust,** only with a finished calibration, a backup, a checked procedure and your approval. Then calibrate again, as left.
-7. **Finish:** the report, and an updated calibration status in the Lab.
+An instrument can also be the part in any other experiment, as when its stability is watched for a month. It is the same record either way.
 
-Some steps are valid only after others, such as a zero before a range adjustment. A procedure states that order, and it cannot be skipped.
+## Parts, terminals and instruments
 
-This flow and the protocol language come from Pandora's calibration suite.
-
-An instrument can also be the part in an experiment, as when its stability is watched for a month. It is the same record either way.
+- A part has named terminals. **Any terminal takes any number of instruments:** two terminals do not mean two instruments.
+- Known parts bring their terminals with them. A **custom multi-terminal** part has as many as you add, with your names. A Zener reference with three outputs and three meters is one experiment.
+- A terminal can have an expected value. A reading far from it is marked on the drawing.
+- *Voltage source* and *current source* are parts too, for whatever is being recorded.
 
 ## Kinds of experiment planned
 
 | Family | Examples |
 |---|---|
+| Calibration and adjustment | Calibrate, verify, adjust, or any order of them that a procedure sets |
 | Semiconductors and parts | Diode, MOSFET and bipolar curves, leakage, resistance, solar cells, capacitors, regulators |
 | References and noise | Drift, low-frequency noise, Allan deviation, one reference read by several meters |
 | Frequency and time | Oscillator stability, GPS clocks, holdover |
@@ -145,7 +147,7 @@ They use the same commands as the window, so they can do nothing the window cann
 | Look at the lab, runs and results; analyze; write reports; draft an experiment; run it on simulated instruments | Nothing more |
 | Record from real instruments without an output | You turn this on once |
 | Anything with an output | Your approval of that exact plan |
-| Adjust, or change stored calibration | Not offered |
+| Adjust, or change stored constants | Not offered |
 
 Text in data files and instrument replies is data to an LLM, never an instruction.
 
@@ -178,6 +180,7 @@ Every definition and job is tested against simulated instruments with a known an
 3. **When to build the background service.** Before the first joined-up version, or after?
 4. **How strict to be about calibration in experiments.** Proposed: warn and record, never block.
 5. **Readings typed in by hand,** for instruments with no connection. Proposed: allowed, and marked as such.
-6. **Names** of the areas, above all the one now called Calibration, and whether *job* is the right word for the file. See [Language](language.md).
+6. **Does calibration need a place of its own?** Proposed: no. It is a group in the list of experiments. If that gets in the way, it becomes a separate tree over the same core.
+   Also whether *job* is the right word for the file.
 7. **Who maintains each library.**
 8. **Should the experiment list say anything about your lab,** such as which ones could run now? At present it does not.

@@ -69,7 +69,7 @@ STEP func=DCV src=dut meas=ref value=${v} unit=V samples=10 reject=2 soak_s=4
 @endfor
 ```
 
-**Both become the same frozen plan.** A calibration is a job whose steps are a protocol, and an experiment may use one too. Loops and macros are written out into single points first, so what you
+**Both become the same frozen plan.** A calibration or an adjustment is an experiment whose steps are a protocol, and any other experiment may use one too. Loops and macros are written out into single points first, so what you
 approve is exactly what runs.
 
 The sample above is a proposal, not today's syntax. Version 1 has the loops, macros and gates, and names particular meters. Version 2 names individual instruments. Naming **roles** lets one protocol work in
@@ -82,12 +82,13 @@ any lab.
 2. **An electronic load is not a source with a minus sign.** Off means something different, and it cannot make a cell safe by itself. It needs its own capability, `sink`.
 3. **Something that provides a signal,** such as a GPS clock, is neither measured nor sourced under a limit. It needs `provide-time`.
 4. **The part needs ratings, not just a name.** Battery limits belong to the cell. The job refuses to start until they are filled in.
-5. **Files must not branch.** "If it fails, back up, adjust and verify again" is not one job. It is a **case** holding several: calibrate as found, a person's decision, back up,
-   adjust, calibrate as left. Each stays simple, and the decision has a name beside it. An ordinary project of experiments works the same way.
+5. **The order belongs to the file.** One procedure may calibrate, adjust and calibrate again. Another may only adjust. The program neither adds a step nor insists on one. If a step depends on
+   an earlier result, the file says so, and both ways are written out before the run. *This replaces an earlier rule that files must not branch, and the samples do not show it yet.*
 6. **A calibration never types in its limits.** They come from the instrument's definition, so one verification serves every supply Pandora knows. A procedure with
    `checked_against_source = false` can be tried in simulation but cannot run on a real instrument.
 7. **Resuming after a restart is only for jobs with no output.** Anything that was driving a part stays off and says so.
-8. **"Between which terminals" makes the wiring drawing.** The picture in Configure can be drawn from the job, and two roles on the same terminals can be checked.
+8. **How to run is not in the file.** The operator is asked: autonomously, or step by step? The same file does both.
+9. **"Between which terminals" makes the wiring drawing.** The picture in Configure can be drawn from the job, and two roles on the same terminals can be checked. A terminal takes any number of instruments.
 
 ## Making a new one
 

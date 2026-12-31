@@ -1,7 +1,7 @@
 # Pandora Engine: design and interface mock-up
 
-A design for review. **Pandora Engine** will be one program for a measurement lab: set up the lab once, then run experiments, calibrations and long recordings on
-it, with whatever instruments you have. It grows out of [Pandora](https://github.com/Cyclotronic/Pandora).
+A design for review. **Pandora Engine** will be one program for a measurement lab: set up the lab once, then run experiments on it, from quick curves to
+calibration, adjustment and long recordings, with whatever instruments you have. It grows out of [Pandora](https://github.com/Cyclotronic/Pandora).
 
 **There is no working instrument control here.** All readings, instruments and dates in the mock-ups are made up, and nothing connects to anything.
 
@@ -17,14 +17,17 @@ To view it on your own computer, download the repository and open `index.html`.
 
 ## Try this in the mock-up
 
-The sample lab has one source, one meter and one temperature controller.
+The sample lab has one source, three meters and one temperature controller. *Discuss*, *What changed* lists the latest suggestions, with a button that opens each one.
 
 1. **Experiments**: choose *Resistance against temperature*. It opens in Configure with nothing connected.
-2. Press **Run** and read what has to be fixed. Then connect the instruments from your lab, and run it.
+2. Press **Run** and read what has to be fixed. Then connect the instruments from your lab, and run it, autonomously or step by step. Watch the readings on the drawing.
 3. While it runs, choose another experiment that needs the same source. See what it says.
 4. In **Lab**, remove the meter. Go back to the experiment and see what happened to it.
 5. In **Results**, tick two runs to compare them.
-6. **Calibration**, *In progress*: go through the steps. In *Results*, change where the reference's uncertainty comes from and watch one point change. In *Adjust*, see why it is locked.
+6. Choose *Several outputs at once*, for a reference with three outputs. Add a terminal, or a second meter on one.
+7. Choose *DC voltage verification* and run it. In *Results*, change where the reference's uncertainty comes from and watch one decision change.
+8. Choose *DC voltage adjustment*. Take away the calibration before or after, and see the steps and the protocol follow.
+9. **Lab**, *Add an instrument*: add a second source, and the MOSFET curves can run.
 
 ## Reviewing
 
